@@ -1,0 +1,58 @@
+{
+  "name": "cn-division",
+  "version": "2025.0.0",
+  "description": "2025年中国行政区划数据，基于民政部最新数据",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "browser": "./browser.js",
+      "import": "./index.js",
+      "types": "./index.d.ts"
+    },
+    "./browser": "./browser.js",
+    "./code": "./dist/code/index.js",
+    "./no-code": "./dist/no-code/index.js",
+    "./dist/code/pca.json": "./dist/code/pca.json",
+    "./dist/no-code/pca.json": "./dist/no-code/pca.json",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "fetch": "node lib/fetch.js",
+    "build": "node lib/build.js",
+    "update": "npm run fetch && npm run build",
+    "test": "node test/index.js"
+  },
+  "keywords": [
+    "中国",
+    "行政区划",
+    "省市区",
+    "antd",
+    "cascader",
+    "2025",
+    "民政部"
+  ],
+  "author": "kk",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kk-418/cn-division.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kk-418/cn-division/issues"
+  },
+  "homepage": "https://github.com/kk-418/cn-division#readme",
+  "devDependencies": {
+    "cheerio": "^1.0.0-rc.12"
+  },
+  "files": [
+    "dist/",
+    "lib/",
+    "browser.js",
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ]
+}

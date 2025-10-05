@@ -1,0 +1,14 @@
+# 依赖
+node_modules/
+pnpm-lock.yaml
+
+# 临时文件
+temp/
+
+# IDE
+.idea/
+.claude/
+*.iml
+
+# 系统文件
+.DS_Store
