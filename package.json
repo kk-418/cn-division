@@ -1,6 +1,6 @@
 {
   "name": "cn-division",
-  "version": "2025.0.0",
+  "version": "2025.0.1",
   "description": "2025年中国行政区划数据，基于民政部最新数据",
   "type": "module",
   "main": "index.js",
