@@ -7,7 +7,7 @@
 - ✅ **最新数据**: 基于民政部2025年1月最新行政区划数据
 - 🎯 **精简优化**: 数据体积小，支持tree-shaking，仅导入所需部分
 - 📦 **多种格式**: 提供带编码和不带编码两种版本，满足不同场景需求
-- 🛠 **开箱即用**: 直接支持antd Cascader组件，无需额外转换
+- 🛠 **框架无关**: 通用 Cascader 数据结构，兼容 antd、TDesign、Element Plus 等主流组件，无需 fieldNames 配置
 - 🔍 **地址解析**: 内置地址解析功能，可从地址字符串提取省市区信息
 - 💪 **TypeScript**: 完整的TypeScript类型定义
 - 🚀 **ESM**: 纯ESM模块，支持现代构建工具
@@ -66,22 +66,20 @@ yarn add cn-division
 | `dist/no-code/cities.json` | 4.6K | 城市数据（纯名称） |
 | `dist/no-code/pc.json` | 5.9K | 省市二级结构（纯名称） |
 | `dist/no-code/provinces.json` | 430B | 省份数据（纯名称） |
-| **主文件** | | |
-| `index.js` | 3.2K | Node.js 版本入口文件 |
-| `browser.js` | 1.2K | 浏览器版本入口文件 |
+| `index.js` | 3.2K | 入口文件 |
 | `index.d.ts` | 2.1K | TypeScript 类型定义 |
 
 ### 体积优化建议
 
 1. **完整功能场景** (推荐使用不带编码版本)
    ```javascript
-   import { getAntdCascaderData } from 'cn-division';
+   import { getCascaderData } from 'cn-division';
    // 导入: ~43K (pca.json)
    ```
 
 2. **只需要代码** (使用带编码版本)
    ```javascript
-   import { getAntdCascaderDataWithCode } from 'cn-division';
+   import { getCascaderDataWithCode } from 'cn-division';
    // 导入: ~105K (pca-code.json)
    ```
 
@@ -105,10 +103,10 @@ yarn add cn-division
 import {
   provinces,      // 省份数据（带编码）
   cities,         // 城市数据（带编码）
-  areas,          // 区县数据（带编码）
+  counties,       // 区县数据（带编码）
   provincesNoCode,// 省份数据（纯名称）
   citiesNoCode,   // 城市数据（纯名称）
-  countiesNoCode,    // 区县数据（纯名称）
+  countiesNoCode, // 区县数据（纯名称）
   pca,            // 省市区三级结构（不带编码）
   pc,             // 省市二级结构（不带编码）
   pcaCode,        // 省市区三级结构（带编码）
@@ -122,62 +120,77 @@ console.log(provincesNoCode);
 // ['北京市', '天津市', '河北省', ...]
 ```
 
-### antd Cascader 组件
+### Cascader 组件（通用 API）
+
+`value` 统一为字符串，使用标准 `{ label, value, children }` 结构，兼容 antd、TDesign、Element Plus 等主流组件库，无需配置 `fieldNames`。内置 lazy init 缓存，多次调用零开销。
 
 ```javascript
-import { getAntdCascaderData, getAntdCascaderDataWithCode } from 'cn-division';
+import {
+  getCascaderDataWithCode,  // 省市区三级，value = 编码
+  getCascaderData,          // 省市区三级，value = 名称
+  getCascaderPCWithCode,    // 省市二级，value = 编码（适合查价格等场景）
+  getAddressValueFromCodes, // 根据编码构建统一 AddressValue 对象
+} from 'cn-division';
 
-// 不带编码版本（适用于显示场景）
-const cascaderData = getAntdCascaderData();
-// [
-//   {
-//     label: '北京市',
-//     value: '北京市',
-//     children: [
-//       {
-//         label: '北京市',
-//         value: '北京市',
-//         children: [
-//           { label: '东城区', value: '东城区' }
-//         ]
-//       }
-//     ]
-//   }
-// ]
+// 省市区三级（带编码）
+const options = getCascaderDataWithCode();
+// [{ label: '北京市', value: '11', children: [{ label: '北京市', value: '1101', children: [...] }] }]
 
-// 带编码版本（适用于需要代码的场景）
-const cascaderWithCode = await getAntdCascaderDataWithCode();
-// [
-//   {
-//     label: '北京市',
-//     value: '11',
-//     code: '110000',
-//     children: [
-//       {
-//         label: '北京市',
-//         value: '1101',
-//         code: '110100',
-//         children: [
-//           { label: '东城区', value: '110101', code: '110101' }
-//         ]
-//       }
-//     ]
-//   }
-// ]
+// 省市二级（带编码）
+const pcOptions = getCascaderPCWithCode();
+// [{ label: '北京市', value: '11', children: [{ label: '北京市', value: '1101' }] }]
 
-// React中使用
+// 根据编码查询完整地址信息
+const addr = getAddressValueFromCodes('11', '1101', '110101');
+// { province: { code: '11', name: '北京市' }, city: { code: '1101', name: '北京市' }, county: { code: '110101', name: '东城区' } }
+```
+
+**在 antd 中使用：**
+
+```jsx
 import { Cascader } from 'antd';
+import { getCascaderDataWithCode } from 'cn-division';
+
+const options = getCascaderDataWithCode(); // 一次性初始化，内部有缓存
 
 function AddressSelector() {
-  const [options, setOptions] = useState([]);
-
-  useEffect(() => {
-    setOptions(getAntdCascaderData());
-  }, []);
-
   return <Cascader options={options} placeholder="请选择地址" />;
 }
 ```
+
+**在 TDesign 中使用：**
+
+```jsx
+import { Cascader } from 'tdesign-react';
+import { getCascaderDataWithCode } from 'cn-division';
+
+// TDesign 和 antd 结构相同，直接复用
+const options = getCascaderDataWithCode();
+
+function AddressSelector() {
+  return <Cascader options={options} placeholder="请选择地址" />;
+}
+```
+
+**在微信小程序（TDesign miniprogram）中使用：**
+
+```js
+import { getCascaderPCWithCode } from 'cn-division';
+
+Component({
+  data: { areaOptions: [] },
+  lifetimes: {
+    attached() {
+      this.setData({ areaOptions: getCascaderPCWithCode() });
+    }
+  }
+});
+```
+
+```xml
+<t-cascader options="{{areaOptions}}" bind:change="onAreaChange" />
+```
+
 
 ### 工具函数
 
@@ -259,24 +272,28 @@ validateCode('123');           // false
 
 ### 函数导出
 
-#### Cascader数据生成
+#### Cascader 数据生成（通用 API）
 
 ```typescript
-// 同步获取Cascader数据（不带编码）
-function getAntdCascaderData(): CascaderOption[]
+// 省市区三级，value = 行政区划编码（string）
+// 兼容 antd、TDesign、Element Plus 等主流组件，无需 fieldNames 配置
+function getCascaderDataWithCode(): CascaderOption[]
 
-// 异步获取Cascader数据（不带编码）
-function getAntdCascaderDataAsync(): Promise<CascaderOption[]>
+// 省市区三级，value = 名称（string）
+function getCascaderData(): CascaderOption[]
 
-// 异步获取Cascader数据（带编码）
-function getAntdCascaderDataWithCode(): Promise<CascaderWithCodeOption[]>
+// 省市二级，value = 行政区划编码（string）
+// 适合查价格等只需省市的场景
+function getCascaderPCWithCode(): CascaderOptionPC[]
 
-// 获取省市二级Cascader数据
-function getAntdCascaderPC(): Promise<CascaderOption[]>
-
-// 同步获取Cascader数据（别名）
-function getCascaderDataSync(): CascaderOption[]
+// 根据三级行政区划编码构建统一 AddressValue 对象
+function getAddressValueFromCodes(
+  provinceCode: string | number,
+  cityCode: string | number,
+  countyCode: string | number
+): AddressValue | null
 ```
+
 
 #### 查询函数
 
@@ -319,18 +336,18 @@ function formatFullPath(code: string): string
 ### TypeScript 类型
 
 ```typescript
-interface Province {
+interface ProvinceCode {
   c: string;  // 省份代码（2位）
   n: string;  // 省份名称
 }
 
-interface City {
+interface CityCode {
   c: string;  // 城市代码（4位）
   n: string;  // 城市名称
   p: string;  // 所属省份代码（2位）
 }
 
-interface County {
+interface CountyCode {
   c: string;  // 区县代码（6位）
   n: string;  // 区县名称
   cc: string; // 所属城市代码（4位）
@@ -342,11 +359,25 @@ interface CascaderOption {
   children?: CascaderOption[];
 }
 
-interface CascaderWithCodeOption {
+interface CascaderOptionWithCode {
   label: string;
   value: string;
   code: string;
-  children?: CascaderWithCodeOption[];
+  children?: CascaderOptionWithCode[];
+}
+
+// 省市二级，用于 getCascaderPCWithCode()
+interface CascaderOptionPC {
+  label: string;
+  value: string;  // 省/市编码
+  children?: Array<{ label: string; value: string }>;
+}
+
+// 统一地址值，用于 getAddressValueFromCodes() 的返回值
+interface AddressValue {
+  province: { name: string; code: string };
+  city:     { name: string; code: string };
+  county:   { name: string; code: string };
 }
 
 interface ParseResult {
@@ -536,13 +567,7 @@ const CONFIG = {
 
 ## 更新日志
 
-### 2025.0.0
-- 🎉 首次发布
-- 📊 基于民政部2025年1月最新数据
-- 🏗️ 完整的ESM模块结构
-- 📝 TypeScript类型定义
-- 🔧 工具函数库
-- 🧪 完整的测试覆盖
+详见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 许可证
 

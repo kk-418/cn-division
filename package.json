@@ -1,19 +1,15 @@
 {
   "name": "cn-division",
-  "version": "2025.0.1",
+  "version": "2025.0.2",
   "description": "2025年中国行政区划数据，基于民政部最新数据",
   "type": "module",
   "main": "index.js",
   "types": "index.d.ts",
   "exports": {
     ".": {
-      "browser": "./browser.js",
-      "import": "./index.js",
-      "types": "./index.d.ts"
+      "types": "./index.d.ts",
+      "default": "./index.js"
     },
-    "./browser": "./browser.js",
-    "./code": "./dist/code/index.js",
-    "./no-code": "./dist/no-code/index.js",
     "./dist/code/pca.json": "./dist/code/pca.json",
     "./dist/no-code/pca.json": "./dist/no-code/pca.json",
     "./package.json": "./package.json"
@@ -48,8 +44,8 @@
   },
   "files": [
     "dist/",
-    "lib/",
-    "browser.js",
+    "lib/build.js",
+    "lib/fetch.js",
     "index.js",
     "index.d.ts",
     "README.md",
