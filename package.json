@@ -5,6 +5,7 @@
   "type": "module",
   "main": "index.js",
   "types": "index.d.ts",
+  "miniprogram": "miniprogram_dist",
   "exports": {
     ".": {
       "types": "./index.d.ts",
@@ -39,11 +40,9 @@
     "url": "https://github.com/kk-418/cn-division/issues"
   },
   "homepage": "https://github.com/kk-418/cn-division#readme",
-  "devDependencies": {
-    "cheerio": "^1.0.0-rc.12"
-  },
   "files": [
     "dist/",
+    "miniprogram_dist/",
     "lib/build.js",
     "lib/fetch.js",
     "index.js",
