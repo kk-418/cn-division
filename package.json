@@ -1,6 +1,6 @@
 {
   "name": "cn-division",
-  "version": "2025.0.2",
+  "version": "2025.0.3",
   "description": "2025年中国行政区划数据，基于民政部最新数据",
   "type": "module",
   "main": "index.js",
@@ -10,6 +10,11 @@
     ".": {
       "types": "./index.d.ts",
       "default": "./index.js"
+    },
+    "./cascader-pca": {
+      "types": "./miniprogram_dist/cascader-pca.d.ts",
+      "require": "./miniprogram_dist/cascader-pca.cjs",
+      "default": "./miniprogram_dist/cascader-pca.js"
     },
     "./dist/code/pca.json": "./dist/code/pca.json",
     "./dist/no-code/pca.json": "./dist/no-code/pca.json",
