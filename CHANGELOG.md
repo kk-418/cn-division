@@ -1,5 +1,23 @@
 # 更新日志
 
+## 2026.0.0
+
+### 重大变更
+
+- **数据年份升级**: 数据升级至 2026 年版，基于民政部地名服务（dmfw）最新年版数据
+- **移除废弃 API**: 删除所有标记为 `@deprecated` 的接口（`getAntdCascaderData`、`getAntdCascaderPC`、`getAntdCascaderDataWithCode`、`getCascaderDataSync`、`getAntdCascaderDataAsync`）
+
+### 新增
+
+- 单元测试套件 `test/special-handling.test.js`：验证接口下钻、supplemental-counties 补丁、重庆虚拟城市等特殊处理的正确性（共 56 个用例）
+
+## 2025.0.4
+
+### 修复
+
+- 补充民政部接口当前缺失的东莞、儋州、大兴安岭部分功能区/历史管理区数据
+- 修复 12 位街镇级编码在 `getNameByCode`、`validateCode`、`formatFullPath` 中的识别问题
+
 ## 2025.0.2
 
 ### 新增

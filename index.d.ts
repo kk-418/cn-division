@@ -11,7 +11,7 @@ export interface CityCode {
 }
 
 export interface CountyCode {
-  c: string;   // code (6位)
+  c: string;   // code (6位或12位)
   n: string;   // name
   cc: string;  // cityCode (4位)
 }
@@ -98,16 +98,6 @@ export function getCascaderData(): CascaderOption[];
 /** 二级省市 Cascader（带编码） */
 export function getCascaderPCWithCode(): CascaderOptionPC[];
 
-/** @deprecated 请使用 getCascaderData() */
-export function getAntdCascaderData(): CascaderOption[];
-/** @deprecated 请使用 getCascaderData() */
-export function getAntdCascaderDataAsync(): Promise<CascaderOption[]>;
-/** @deprecated 请使用 getCascaderDataWithCode() */
-export function getAntdCascaderDataWithCode(): CascaderOptionWithCode[];
-/** @deprecated 请使用 getCascaderPCWithCode() */
-export function getAntdCascaderPC(): CascaderOption[];
-/** @deprecated 请使用 getCascaderData() */
-export function getCascaderDataSync(): CascaderOption[];
 
 // ── 查询工具函数 ──
 
@@ -143,11 +133,6 @@ declare const _default: {
   getCascaderDataWithCode: typeof getCascaderDataWithCode;
   getCascaderData: typeof getCascaderData;
   getCascaderPCWithCode: typeof getCascaderPCWithCode;
-  getAntdCascaderData: typeof getAntdCascaderData;
-  getAntdCascaderDataAsync: typeof getAntdCascaderDataAsync;
-  getAntdCascaderDataWithCode: typeof getAntdCascaderDataWithCode;
-  getAntdCascaderPC: typeof getAntdCascaderPC;
-  getCascaderDataSync: typeof getCascaderDataSync;
   getProvinceByCode: typeof getProvinceByCode;
   getCityByCode: typeof getCityByCode;
   getCountyByCode: typeof getCountyByCode;

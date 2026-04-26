@@ -1,7 +1,7 @@
 {
   "name": "cn-division",
-  "version": "2025.0.3",
-  "description": "2025年中国行政区划数据，基于民政部最新数据",
+  "version": "2026.0.0",
+  "description": "2026年中国行政区划数据，基于民政部地名服务（dmfw）最新数据",
   "type": "module",
   "main": "index.js",
   "types": "index.d.ts",
@@ -24,7 +24,8 @@
     "fetch": "node lib/fetch.js",
     "build": "node lib/build.js",
     "update": "npm run fetch && npm run build",
-    "test": "node test/index.js"
+    "test": "node test/index.js",
+    "test:special": "node --test test/special-handling.test.js"
   },
   "keywords": [
     "中国",
@@ -32,7 +33,7 @@
     "省市区",
     "antd",
     "cascader",
-    "2025",
+    "2026",
     "民政部"
   ],
   "author": "kk",
@@ -50,6 +51,7 @@
     "miniprogram_dist/",
     "lib/build.js",
     "lib/fetch.js",
+    "lib/supplemental-counties.js",
     "index.js",
     "index.d.ts",
     "README.md",

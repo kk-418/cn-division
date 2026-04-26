@@ -1,6 +1,6 @@
 /**
- * cn-division - 中国行政区划数据 2025版
- * 基于民政部2025年1月最新数据
+ * cn-division - 中国行政区划数据 2026版
+ * 基于民政部地名服务（dmfw）最新年版数据
  */
 
 import pca from './dist/no-code/pca.json' with { type: 'json' };
@@ -16,60 +16,6 @@ import citiesCode from './dist/code/cities.json' with { type: 'json' };
 import countiesCode from './dist/code/counties.json' with { type: 'json' };
 
 /**
- * @deprecated 请使用 getCascaderData()
- */
-export function getAntdCascaderData() {
-  return Object.entries(pca).map(([province, cities]) => ({
-    label: province,
-    value: province,
-    children: Object.entries(cities).map(([city, counties]) => ({
-      label: city,
-      value: city,
-      children: counties.map(county => ({
-        label: county,
-        value: county
-      }))
-    }))
-  }));
-}
-
-/**
- * @deprecated 请使用 getCascaderPCWithCode()
- */
-export function getAntdCascaderPC() {
-  return Object.entries(pc).map(([province, cities]) => ({
-    label: province,
-    value: province,
-    children: Object.keys(cities).map(city => ({
-      label: city,
-      value: city
-    }))
-  }));
-}
-
-/**
- * @deprecated 请使用 getCascaderDataWithCode()
- * @returns {CascaderOptionWithCode[]}
- */
-export function getAntdCascaderDataWithCode() {
-  return pcaCode.map(province => ({
-    label: province.n,
-    value: String(province.c),
-    code: String(province.c),
-    children: province.ch && province.ch.map(city => ({
-      label: city.n,
-      value: String(city.c),
-      code: String(city.c),
-      children: city.ch && city.ch.map(county => ({
-        label: county.n,
-        value: String(county.c),
-        code: String(county.c)
-      }))
-    }))
-  }));
-}
-
-/**
  * 根据编码获取名称
  * @param {string} code - 行政区划编码
  * @returns {string | undefined}
@@ -77,6 +23,11 @@ export function getAntdCascaderDataWithCode() {
 export function getNameByCode(code) {
   if (!code) return undefined;
   const codeStr = String(code);
+
+  if (codeStr.length === 12) {
+    const county = getCountyByCode(codeStr);
+    if (county) return county.n;
+  }
 
   if (codeStr.length === 2 || codeStr.endsWith('0000')) {
     const province = getProvinceByCode(codeStr);
@@ -107,7 +58,7 @@ export { provincesNoCode, citiesNoCode, countiesNoCode };
 
 // 常量
 export const MUNICIPALITY_CODES = ['11', '12', '31', '50'];
-export const VERSION = '2025.0.3';
+export const VERSION = '2026.0.0';
 
 // 内部缓存（lazy init，转换只发生一次）
 let _cacheDataWithCode = null;
@@ -243,11 +194,11 @@ export function getCountiesByCity(cityCode) {
 }
 
 /**
- * 验证行政区划代码格式（6位数字）
+ * 验证行政区划代码格式（6位或12位数字）
  */
 export function validateCode(code) {
   if (!code || typeof code !== 'string') return false;
-  if (!/^\d{6}$/.test(code)) return false;
+  if (!/^(\d{6}|\d{12})$/.test(code)) return false;
   return code.substring(0, 2) !== '00';
 }
 
@@ -282,22 +233,15 @@ export function parseAddress(address) {
   return result;
 }
 
-// 向后兼容别名
-/** @deprecated 请使用 getCascaderData() */
-export function getCascaderDataSync() { return getCascaderData(); }
-/** @deprecated 请使用 getCascaderData() */
-export function getAntdCascaderDataAsync() { return Promise.resolve(getCascaderData()); }
-
 // 默认导出
 export default {
   pca, pc,
   provinces, cities, counties,
   provincesNoCode, citiesNoCode, countiesNoCode,
   pcaCode, provincesCode, citiesCode, countiesCode,
-  getAntdCascaderData, getAntdCascaderPC, getAntdCascaderDataWithCode,
   getNameByCode, getCascaderDataWithCode, getCascaderData, getCascaderPCWithCode,
   getAddressValueFromCodes, getProvinceByCode, getCityByCode, getCountyByCode,
   parseAddress, isMunicipalityCode, getCitiesByProvince, getCountiesByCity,
-  validateCode, formatFullPath, getCascaderDataSync, getAntdCascaderDataAsync,
+  validateCode, formatFullPath,
   MUNICIPALITY_CODES, VERSION,
 };
