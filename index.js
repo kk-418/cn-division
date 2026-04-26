@@ -3,17 +3,17 @@
  * 基于民政部2025年1月最新数据
  */
 
-import pca from './dist/no-code/pca.json';
-import pc from './dist/no-code/pc.json';
-import provinces from './dist/no-code/provinces.json';
-import cities from './dist/no-code/cities.json';
-import counties from './dist/no-code/counties.json';
+import pca from './dist/no-code/pca.json' with { type: 'json' };
+import pc from './dist/no-code/pc.json' with { type: 'json' };
+import provinces from './dist/no-code/provinces.json' with { type: 'json' };
+import cities from './dist/no-code/cities.json' with { type: 'json' };
+import counties from './dist/no-code/counties.json' with { type: 'json' };
 
 // 带编码数据
-import pcaCode from './dist/code/pca.json';
-import provincesCode from './dist/code/provinces.json';
-import citiesCode from './dist/code/cities.json';
-import countiesCode from './dist/code/counties.json';
+import pcaCode from './dist/code/pca.json' with { type: 'json' };
+import provincesCode from './dist/code/provinces.json' with { type: 'json' };
+import citiesCode from './dist/code/cities.json' with { type: 'json' };
+import countiesCode from './dist/code/counties.json' with { type: 'json' };
 
 /**
  * @deprecated 请使用 getCascaderData()
@@ -78,16 +78,17 @@ export function getNameByCode(code) {
   if (!code) return undefined;
   const codeStr = String(code);
 
-  // 查找省份 (2位编码)
-  const province = provincesCode.find(p => String(p.c) === codeStr);
-  if (province) return province.n;
+  if (codeStr.length === 2 || codeStr.endsWith('0000')) {
+    const province = getProvinceByCode(codeStr);
+    if (province) return province.n;
+  }
 
-  // 查找城市 (4位编码)
-  const city = citiesCode.find(c => String(c.c) === codeStr);
-  if (city) return city.n;
+  if (codeStr.length === 4 || codeStr.endsWith('00')) {
+    const city = getCityByCode(codeStr);
+    if (city) return city.n;
+  }
 
-  // 查找区县 (6位编码)
-  const county = countiesCode.find(c => String(c.c) === codeStr);
+  const county = getCountyByCode(codeStr);
   if (county) return county.n;
 
   return undefined;
@@ -99,14 +100,14 @@ export { pca, pc, provinces, cities, counties };
 export { pcaCode, provincesCode, citiesCode, countiesCode };
 
 // 不带编码列表数据
-import provincesNoCode from './dist/no-code/provinces.json';
-import citiesNoCode from './dist/no-code/cities.json';
-import countiesNoCode from './dist/no-code/counties.json';
+import provincesNoCode from './dist/no-code/provinces.json' with { type: 'json' };
+import citiesNoCode from './dist/no-code/cities.json' with { type: 'json' };
+import countiesNoCode from './dist/no-code/counties.json' with { type: 'json' };
 export { provincesNoCode, citiesNoCode, countiesNoCode };
 
 // 常量
 export const MUNICIPALITY_CODES = ['11', '12', '31', '50'];
-export const VERSION = '2025.0.2';
+export const VERSION = '2025.0.3';
 
 // 内部缓存（lazy init，转换只发生一次）
 let _cacheDataWithCode = null;
@@ -170,8 +171,8 @@ export function getCascaderPCWithCode() {
  */
 export function getProvinceByCode(code) {
   if (!code) return undefined;
-  const provinceCode = code.substring(0, 2);
-  return provincesCode.find(p => p.c === provinceCode);
+  const provinceCode = String(code).substring(0, 2);
+  return provincesCode.find(p => String(p.c).padStart(2, '0') === provinceCode);
 }
 
 /**
@@ -179,8 +180,8 @@ export function getProvinceByCode(code) {
  */
 export function getCityByCode(code) {
   if (!code) return undefined;
-  const cityCode = code.substring(0, 4);
-  return citiesCode.find(c => c.c === cityCode);
+  const cityCode = String(code).substring(0, 4);
+  return citiesCode.find(c => String(c.c) === cityCode);
 }
 
 /**
@@ -188,7 +189,8 @@ export function getCityByCode(code) {
  */
 export function getCountyByCode(code) {
   if (!code) return undefined;
-  return countiesCode.find(a => a.c === code);
+  const countyCode = String(code);
+  return countiesCode.find(a => String(a.c) === countyCode);
 }
 
 /**
@@ -218,7 +220,7 @@ export function getAddressValueFromCodes(provinceCode, cityCode, countyCode) {
  */
 export function isMunicipalityCode(code) {
   if (!code) return false;
-  const provinceCode = code.substring(0, 2);
+  const provinceCode = String(code).substring(0, 2);
   return MUNICIPALITY_CODES.includes(provinceCode);
 }
 
@@ -227,7 +229,7 @@ export function isMunicipalityCode(code) {
  */
 export function getCitiesByProvince(provinceCode) {
   if (!provinceCode) return [];
-  const targetProvinceCode = provinceCode.substring(0, 2);
+  const targetProvinceCode = String(provinceCode).substring(0, 2);
   return citiesCode.filter(c => c.p === targetProvinceCode);
 }
 
@@ -236,7 +238,7 @@ export function getCitiesByProvince(provinceCode) {
  */
 export function getCountiesByCity(cityCode) {
   if (!cityCode) return [];
-  const targetCityCode = cityCode.substring(0, 4);
+  const targetCityCode = String(cityCode).substring(0, 4);
   return countiesCode.filter(a => a.cc === targetCityCode);
 }
 
@@ -258,7 +260,7 @@ export function formatFullPath(code) {
   const province = getProvinceByCode(code);
   if (province) parts.push(province.n);
   const city = getCityByCode(code);
-  if (city && city.n !== province && province.n) parts.push(city.n);
+  if (city && (!province || city.n !== province.n)) parts.push(city.n);
   const county = getCountyByCode(code);
   if (county) parts.push(county.n);
   return parts.join(' / ');
