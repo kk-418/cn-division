@@ -5,7 +5,7 @@ export interface ProvinceCode {
 }
 
 export interface CityCode {
-  c: string;  // code (4位)
+  c: string;  // code（普通地级市 4 位，省直辖县级市 6 位）
   n: string;  // name
   p: string;  // provinceCode (2位)
 }
@@ -13,7 +13,7 @@ export interface CityCode {
 export interface CountyCode {
   c: string;   // code (6位或12位)
   n: string;   // name
-  cc: string;  // cityCode (4位)
+  cc: string;  // cityCode（普通地级市 4 位，省直辖县级市 6 位）
 }
 
 // 带编码层级结构

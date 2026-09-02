@@ -3,6 +3,7 @@
  * 基于民政部地名服务（dmfw）最新年版数据
  */
 
+import { toCityShortCode } from './lib/city-code.js';
 import pca from './dist/no-code/pca.json' with { type: 'json' };
 import pc from './dist/no-code/pc.json' with { type: 'json' };
 import provinces from './dist/no-code/provinces.json' with { type: 'json' };
@@ -58,7 +59,7 @@ export { provincesNoCode, citiesNoCode, countiesNoCode };
 
 // 常量
 export const MUNICIPALITY_CODES = ['11', '12', '31', '50'];
-export const VERSION = '2026.0.0';
+export const VERSION = '2026.0.1';
 
 // 内部缓存（lazy init，转换只发生一次）
 let _cacheDataWithCode = null;
@@ -131,7 +132,7 @@ export function getProvinceByCode(code) {
  */
 export function getCityByCode(code) {
   if (!code) return undefined;
-  const cityCode = String(code).substring(0, 4);
+  const cityCode = toCityShortCode(code);
   return citiesCode.find(c => String(c.c) === cityCode);
 }
 
@@ -189,7 +190,7 @@ export function getCitiesByProvince(provinceCode) {
  */
 export function getCountiesByCity(cityCode) {
   if (!cityCode) return [];
-  const targetCityCode = String(cityCode).substring(0, 4);
+  const targetCityCode = toCityShortCode(cityCode);
   return countiesCode.filter(a => a.cc === targetCityCode);
 }
 
@@ -213,7 +214,7 @@ export function formatFullPath(code) {
   const city = getCityByCode(code);
   if (city && (!province || city.n !== province.n)) parts.push(city.n);
   const county = getCountyByCode(code);
-  if (county) parts.push(county.n);
+  if (county && (!city || county.n !== city.n)) parts.push(county.n);
   return parts.join(' / ');
 }
 

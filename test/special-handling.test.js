@@ -10,6 +10,8 @@
  *    由 lib/supplemental-counties.js 在构建阶段手动合并。
  *
  * 3. 重庆虚拟城市映射：为 cityCode=500200 的县级单位补充虚拟城市"县"。
+ *
+ * 4. 省直辖县级市（石河子等）使用接口原名作为市级，不合成与省同名的虚拟市。
  */
 
 import assert from 'node:assert/strict';
@@ -217,6 +219,41 @@ describe('特殊处理区县 - 接口下钻（四级→三级）', () => {
       const danzhouCounties = countiesCode.filter(c => c.cc === '4604');
       assert.ok(danzhouCounties.length > 0, '儋州市没有区县数据');
     });
+  });
+});
+
+describe('省直辖县级市 - 使用接口原名当市', () => {
+  it('石河子市是城市而不是「新疆维吾尔自治区」容器下的区县', () => {
+    const city = getCityByCode('659001');
+    assert.ok(city, '未找到石河子市');
+    assert.equal(city.n, '石河子市');
+    assert.equal(city.c, '659001');
+  });
+
+  it('不再存在名为「新疆维吾尔自治区」的市级节点', () => {
+    const xinjiangCities = citiesCode.filter(c => c.p === '65');
+    assert.equal(xinjiangCities.some(c => c.n === '新疆维吾尔自治区'), false);
+    assert.equal(citiesCode.some(c => c.c === '6590'), false);
+  });
+
+  it('济源/仙桃/五指山使用原名作为市级', () => {
+    assert.equal(getCityByCode('419001')?.n, '济源市');
+    assert.equal(getCityByCode('429004')?.n, '仙桃市');
+    assert.equal(getCityByCode('469001')?.n, '五指山市');
+  });
+
+  it('getCascaderDataWithCode 中石河子为第二级', () => {
+    const cascader = getCascaderDataWithCode();
+    const xinjiang = cascader.find(p => p.label === '新疆维吾尔自治区');
+    assert.ok(xinjiang, '未找到新疆');
+    const shihezi = xinjiang.children?.find(c => c.label === '石河子市');
+    assert.ok(shihezi, 'Cascader 第二级未找到石河子市');
+    assert.equal(shihezi.children?.[0]?.label, '石河子市');
+  });
+
+  it('formatFullPath(659001) 含新疆与石河子市，不含重复区县', () => {
+    const path = formatFullPath('659001');
+    assert.equal(path, '新疆维吾尔自治区 / 石河子市');
   });
 });
 
